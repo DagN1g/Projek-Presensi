@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PresensiQR Akademik</title>
+<meta name="claude:search" content="Prototipe aplikasi absensi kuliah berbasis QR Code untuk kampus. Login mahasiswa (NIM), dosen (NID), admin (email); dashboard berbeda per peran dengan rekap persentase kehadiran, sesi QR, dan manajemen akun. Mirip sistem informasi akademik atau aplikasi presensi kampus.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<style>
+:root{--bg:#f4f7fb;--sf:#fff;--ink:#0f172a;--mu:#5b6b82;--ln:#e3e9f1;--br:#1d4ed8;--sb:#0b1f44;--soft:#e8efff;--ok:#047857;--okb:#d1fae5;--wa:#b45309;--wab:#fef3c7;--bd:#be123c;--bdb:#ffe4e6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1222;--sf:#111c33;--ink:#e6edf7;--mu:#9fb0c8;--ln:#23324d;--br:#60a5fa;--sb:#07142c;--soft:#15294d;--ok:#34d399;--okb:#0b3a2c;--wa:#fbbf24;--wab:#3d2d0a;--bd:#fb7185;--bdb:#401522;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1222;--sf:#111c33;--ink:#e6edf7;--mu:#9fb0c8;--ln:#23324d;--br:#60a5fa;--sb:#07142c;--soft:#15294d;--ok:#34d399;--okb:#0b3a2c;--wa:#fbbf24;--wab:#3d2d0a;--bd:#fb7185;--bdb:#401522;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{font:14.5px/1.55 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--sb)}
+h1,h2,h3,.big{font-family:'Plus Jakarta Sans',Inter,sans-serif;line-height:1.2}h3{margin:22px 0 10px;font-size:16px}
+.mu{color:var(--mu)}.big{font-size:28px;font-weight:800;margin:4px 0}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100%}
+aside{background:var(--sb);color:#cfdcf5;padding:18px 14px;position:sticky;top:env(safe-area-inset-top,0px);height:calc(100vh - env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:6px;overflow:auto}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:14px;color:#fff;font:800 17px 'Plus Jakarta Sans',sans-serif}
+.logo{width:40px;height:40px;border-radius:12px;background:#2563eb;color:#fff;display:grid;place-items:center;font:800 15px 'Plus Jakarta Sans',sans-serif}
+.nv{background:none;border:0;color:#cfdcf5;text-align:left;padding:11px 14px;border-radius:12px;font:600 14px Inter,sans-serif;cursor:pointer}
+.nv:hover{background:rgba(255,255,255,.08)}.nv.on{background:#2563eb;color:#fff}.sp{flex:1}.me{padding:10px 14px;color:#fff}.me small{display:block;color:#9db4de}
+main{padding:26px;min-width:0}header{margin-bottom:18px}header h1{font-size:26px}
+.tb{display:none}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:18px}.card.on{border-color:var(--br);box-shadow:0 0 0 2px var(--soft)}
+.g{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:12px;border:1px solid transparent;background:#1d4ed8;color:#fff;font:700 14px Inter,sans-serif;cursor:pointer}
+.btn-s{background:var(--sf);color:var(--ink);border-color:var(--ln)}.btn-w{background:#b45309}.sm{padding:6px 12px;font-size:13px}
+.lnk{background:none;border:0;color:var(--br);font:600 13px Inter,sans-serif;cursor:pointer;text-decoration:underline}
+:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
+.in{width:100%;padding:10px 13px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);font:inherit}
+.row .in{width:auto;flex:1;min-width:150px}
+.bg{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.ok{background:var(--okb);color:var(--ok)}.wa{background:var(--wab);color:var(--wa)}.bd{background:var(--bdb);color:var(--bd)}.in2,.b0{background:var(--soft);color:var(--br)}
+.pr{height:9px;background:var(--soft);border-radius:9px;overflow:hidden;margin:8px 0}.pr i{display:block;height:100%;background:var(--br)}.pr i.ok{background:var(--ok)}.pr i.wa{background:#d97706}.pr i.bd{background:var(--bd)}
+.tw{overflow-x:auto;background:var(--sf);border:1px solid var(--ln);border-radius:14px;margin-bottom:8px}
+table{width:100%;border-collapse:collapse}th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--ln);vertical-align:middle}th{font-size:12px;color:var(--mu);background:var(--bg)}td.r{text-align:right}
+.prof{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.prof>div:nth-child(2){flex:1}
+.av{width:56px;height:56px;border-radius:16px;background:var(--br);color:#fff;display:grid;place-items:center;font:800 20px 'Plus Jakarta Sans',sans-serif}
+.split{display:grid;grid-template-columns:230px 1fr;gap:20px;margin-top:14px}.qrb{display:flex;flex-direction:column;align-items:center;gap:10px}
+#qr{background:#fff;padding:10px;border-radius:12px;min-height:188px;min-width:188px}code{font:700 16px monospace;background:var(--soft);padding:4px 12px;border-radius:8px}
+.cols{display:flex;align-items:flex-end;gap:8px;height:150px;margin-top:10px}.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px}
+.col i{width:100%;background:var(--br);border-radius:6px 6px 0 0;display:block}.col b{font-size:11px}
+.hb{display:grid;grid-template-columns:minmax(120px,220px) 1fr 70px;gap:12px;align-items:center}
+.lg{min-height:100%;display:grid;grid-template-columns:1fr 1fr}.lgl{background:var(--sb);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.lgl h1{font-size:34px}.lgl p,.lgl li{color:#bcd0f1}.lgl ul{padding-left:18px}.lgr{display:grid;place-items:center;padding:24px}
+.lf{width:100%;max-width:410px;display:grid;gap:14px}.lf label,.fm label{display:grid;gap:6px;font-weight:600;font-size:13px}.fm{display:grid;gap:12px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg);padding:4px;border-radius:12px}
+.seg button{border:0;background:none;padding:9px;border-radius:9px;font:700 13px Inter,sans-serif;color:var(--mu);cursor:pointer}.seg .on{background:var(--br);color:#fff}
+.err{color:var(--bd);font-size:13px;min-height:19px}
+.modal{position:fixed;inset:0;background:rgba(7,15,35,.75);display:none;align-items:center;justify-content:center;padding:16px;z-index:60}.modal.open{display:flex}.modal .card{width:100%;max-width:430px;max-height:92vh;overflow:auto}
+.vf{height:220px;border:2px dashed var(--br);border-radius:16px;margin:12px 0;position:relative;overflow:hidden;background:#0b1f44;display:grid;place-items:center}
+.vf video{width:100%;height:100%;object-fit:cover}.vf span{position:absolute;left:10%;right:10%;height:3px;background:#22c55e;animation:sc 1.6s linear infinite;pointer-events:none}
+@keyframes sc{from{top:10%}to{top:90%}}
+#toasts{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:70;display:grid;gap:8px;max-width:340px}
+.toast{background:#0f172a;color:#fff;padding:12px 16px;border-radius:12px;border-left:4px solid #34d399;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+@media(max-width:860px){.app{grid-template-columns:1fr}
+aside{position:fixed;left:-270px;width:250px;top:env(safe-area-inset-top,0px);bottom:0;height:auto;z-index:45;transition:left .2s}aside.open{left:0}
+.tb{display:flex;align-items:center;gap:12px;position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--sf);border-bottom:1px solid var(--ln);padding:10px 16px}main{padding:16px}
+.lg{grid-template-columns:1fr}.lgl{padding:28px}.split{grid-template-columns:1fr}.hb{grid-template-columns:1fr 60px}.hb span{grid-column:1/3}}
+</style></head><body>
+<div id="root"></div><div class="modal" id="md"><div class="card" id="mc"></div></div><div id="toasts" aria-live="polite"></div>
+<script>
+/* ===== Utilitas ===== */
+const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fd=d=>d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}),ini=n=>n.split(' ').slice(0,2).map(x=>x[0]).join('');
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;$('#toasts').append(t);setTimeout(()=>t.remove(),3600)};
+const M=h=>{$('#mc').innerHTML=h;$('#md').classList.add('open')},CM=()=>{$('#md').classList.remove('open');stopcam()};
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,mk=()=>'SESI-'+(1000+Math.floor(Math.random()*9000));
+/* ===== Data dummy ===== */
+const PR=['Teknik Informatika','Sistem Informasi'],ROLE={mhs:'Mahasiswa',dsn:'Dosen',adm:'Admin'},LBL={mhs:'NIM',dsn:'NID',adm:'Email institusi'};
+const PW={mhs:'mhs12345',dsn:'dosen12345',adm:'admin12345'},DEMO={mhs:'230101001',dsn:'1985031201',adm:'admin@kampus.ac.id'};
+const REG={mhs:/^\d{9}$/,dsn:/^\d{10}$/,adm:/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/},MSG={mhs:'NIM harus terdiri dari 9 digit angka.',dsn:'NID harus terdiri dari 10 digit angka.',adm:'Masukkan alamat email yang valid.'};
+const A=[...['Ahmad Fauzan Pratama','Nadia Putri Rahmawati','Dimas Arya Saputra','Siti Aisyah Nurhaliza','Rizky Ramadhan','Clarissa Wijaya','Muhammad Ilham Akbar','Putri Intan Permata'].map((n,i)=>({r:'mhs',id:'23010100'+(i+1),n,p:0,s:3,on:1})),
+{r:'mhs',id:'220201001',n:'Bagas Prasetyo',p:1,s:5,on:1},{r:'mhs',id:'220201002',n:'Laras Wulandari',p:1,s:5,on:1},
+{r:'dsn',id:'1985031201',n:'Dr. Budi Santoso, M.Kom.',on:1},{r:'dsn',id:'1990072202',n:'Rina Kusuma, M.T.',on:1},{r:'adm',id:'admin@kampus.ac.id',n:'Admin Akademik',on:1}];
+const K=[{id:1,kode:'IF301',n:'Pemrograman Web — A',p:0,s:3,d:'1985031201'},{id:2,kode:'IF302',n:'Basis Data — A',p:0,s:3,d:'1985031201'},{id:3,kode:'IF303',n:'Interaksi Manusia dan Komputer',p:0,s:3,d:'1990072202'},{id:4,kode:'SI501',n:'Sistem Informasi Manajemen',p:1,s:5,d:'1990072202'}];
+const pf=[.95,.9,.5,.82,.55,.9,.8,.62,.92,.7],at={},mt={},ss={},jadwal={};
+const ps=k=>A.filter(a=>a.r=='mhs'&&a.on&&a.p==k.p&&a.s==k.s),st=(k,id)=>at[k.id][id]||[];
+function gen(k,P){mt[k.id]=[];at[k.id]={};for(let m=0;m<P;m++)mt[k.id].push(new Date(2026,8,7+7*m));
+ ps(k).forEach(a=>at[k.id][a.id]=mt[k.id].map(()=>{if(rnd()<pf[A.indexOf(a)])return'Hadir';const y=rnd();return y<.3?'Izin':y<.6?'Sakit':'Alpha'}))}
+K.forEach(k=>gen(k,k.id==4?6:8));
+/* ===== Rumus persentase (sesuai spesifikasi, Bagian 5) =====
+   Ketat: H / P x 100. Alternatif: H / (P - Izin - Sakit) x 100. P=0 => belum ada pertemuan. */
+const S={user:null,role:'mhs',view:'',f:{},pol:'ketat',fail:0,sel:null};
+function pc(a){const P=a.length;if(!P)return{t:'Belum ada pertemuan',v:null};const H=a.filter(x=>x=='Hadir').length,ex=a.filter(x=>x=='Izin'||x=='Sakit').length,d=S.pol=='ketat'?P:P-ex;
+ if(d<=0)return{t:'Tidak dapat dihitung',v:null,H,P};const v=Math.round(H/d*1000)/10;return{v,H,P,t:v.toFixed(1).replace('.',',')+'%'}}
+const cl=v=>v==null?'':v>=75?'ok':v>=60?'wa':'bd',bdg=v=>v==null?'<span class="bg b0">—</span>':`<span class="bg ${cl(v)}">${v>=75?'Aman':v>=60?'Perhatian':'Berisiko'}</span>`;
+const sb=s=>`<span class="bg ${{Hadir:'ok',Izin:'wa',Sakit:'in2',Alpha:'bd'}[s]}">${s}</span>`,bar=v=>`<div class="pr"><i class="${cl(v)}" style="width:${v||0}%"></i></div>`;
+const stat=(l,v,x='')=>`<div class="card"><p class="mu">${l}</p><div class="big">${v}</div>${x}</div>`,polT=()=>`<p class="mu">Kebijakan hitung: ${S.pol=='ketat'?'Ketat (hanya Hadir yang dihitung)':'Izin dan Sakit dikecualikan dari penyebut'}.</p>`;
+const tbl=(h,r)=>`<div class="tw"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.join('')||`<tr><td colspan="${h.length}" class="mu">Tidak ada data yang cocok.</td></tr>`}</tbody></table></div>`;
+const sel=(f,o,all,t='')=>`<select class="in" data-f="${f}" ${t?`data-t="${t}"`:''}>${all!=null?`<option value="">${all}</option>`:''}${o.map(([v,l])=>`<option value="${v}" ${S.f[f]==v?'selected':''}>${E(l)}</option>`).join('')}</select>`;
+const srch=(f,t,p)=>`<input class="in" data-f="${f}" data-t="${t}" placeholder="${p}" value="${E(S.f[f]||'')}" aria-label="${p}">`;
+const cur=(s,a)=>s.man[a.id]||(s.scan[a.id]?'Hadir':'Alpha');
+const NAV={mhs:[['mh','Ringkasan'],['mr','Riwayat Absensi']],dsn:[['dk','Kelas dan Sesi'],['dr','Rekap Kehadiran']],adm:[['ah','Ringkasan'],['aa','Manajemen Akun'],['ak','Kelas dan Mata Kuliah'],['ar','Rekap Kehadiran']]};
+const fk=()=>K.filter(k=>(!S.f.rp||k.p==S.f.rp)&&(!S.f.rs||k.s==S.f.rs)&&(!S.f.rq||(k.n+k.kode).toLowerCase().includes(S.f.rq.toLowerCase())));
+const T={},V={};
+/* ===== Mahasiswa ===== */
+V.mh=()=>{const u=S.user,ks=K.filter(k=>ps(k).includes(u)),tot=pc(ks.flatMap(k=>st(k,u.id)));
+return `<div class="card prof"><div class="av">${ini(u.n)}</div><div><h2>${E(u.n)}</h2><p class="mu">NIM ${u.id} · ${PR[u.p]} · Semester ${u.s}</p></div><button class="btn" data-a="scanm">Scan QR</button></div>
+<div class="g">${stat('Rata-rata kehadiran',tot.t,bdg(tot.v))}${stat('Mata kuliah',ks.length)}${stat('Berisiko (di bawah 60%)',ks.filter(k=>{const v=pc(st(k,u.id)).v;return v!=null&&v<60}).length)}</div>
+<h3>Kehadiran per mata kuliah</h3><div class="g">${ks.map(k=>{const r=pc(st(k,u.id));return `<div class="card"><div class="row"><b>${E(k.n)}</b>${bdg(r.v)}</div><div class="big">${r.t}</div>${bar(r.v)}<p class="mu">${r.H!=null?r.H+' dari '+r.P+' pertemuan hadir':''}</p></div>`}).join('')}</div>${polT()}`};
+V.mr=()=>{const ks=K.filter(k=>ps(k).includes(S.user));return `<div class="row">${sel('rk',ks.map(k=>[k.id,k.n]),'Semua mata kuliah','rw')}${sel('rs',['Hadir','Izin','Sakit','Alpha'].map(x=>[x,x]),'Semua status','rw')}</div><div id="rw">${T.rw()}</div>`};
+T.rw=()=>{const u=S.user,rows=K.filter(k=>ps(k).includes(u)&&(!S.f.rk||k.id==S.f.rk)).flatMap(k=>st(k,u.id).map((s,i)=>({d:mt[k.id][i],k,n:i+1,s}))).filter(x=>!S.f.rs||x.s==S.f.rs).sort((a,b)=>b.d-a.d);
+return tbl(['Tanggal','Mata kuliah','Pertemuan','Status'],rows.map(x=>`<tr><td>${fd(x.d)}</td><td>${E(x.k.n)}</td><td>${x.n}</td><td>${sb(x.s)}</td></tr>`))};
+/* ===== Dosen ===== */
+V.dk=()=>`<div class="g">${K.filter(k=>k.d==S.user.id).map(k=>{const s=ss[k.id];return `<div class="card ${S.sel==k.id?'on':''}"><div class="row"><b>${E(k.n)}</b><span class="bg ${s?'ok':'b0'}">${s?'Sesi dibuka':'Ditutup'}</span></div><p class="mu">${k.kode} · ${ps(k).length} mahasiswa · ${mt[k.id].length} pertemuan</p><div class="row"><button class="btn ${s?'btn-w':''}" data-a="tog" data-id="${k.id}">${s?'Tutup sesi':'Buka sesi'}</button><button class="btn btn-s" data-a="sel" data-id="${k.id}">Kelola</button></div></div>`}).join('')}</div><div id="sp">${T.sp()}</div>`;
+T.sp=()=>{const k=K.find(x=>x.id==S.sel);if(!k)return '<p class="mu">Pilih Kelola pada salah satu kelas untuk melihat QR dan daftar kehadiran.</p>';const s=ss[k.id];
+if(!s)return `<div class="card"><h3 style="margin-top:0">${E(k.n)}</h3><p class="mu">Sesi belum dibuka. Tekan Buka sesi agar QR muncul untuk mahasiswa.</p></div>`;
+const P=ps(k),n=P.filter(a=>cur(s,a)=='Hadir').length;
+return `<div class="card split"><div class="qrb"><div id="qr"></div><code>${s.tok}</code><button class="btn btn-s sm" data-a="newtok">Perbarui token</button></div><div><h3 style="margin-top:0">${E(k.n)} · Pertemuan ${mt[k.id].length+1}</h3><p class="mu">${n} dari ${P.length} mahasiswa hadir</p>${bar(P.length?n/P.length*100:0)}<button class="btn btn-s sm" data-a="simscan">Simulasi mahasiswa scan</button></div></div>
+<h3>Daftar kehadiran sesi ini</h3>${tbl(['Mahasiswa','NIM','Scan','Status (ubah manual)'],P.map(a=>`<tr><td>${E(a.n)}</td><td>${a.id}</td><td>${s.scan[a.id]||'-'}</td><td><select class="in" data-a="man" data-id="${a.id}">${['Hadir','Izin','Sakit','Alpha'].map(x=>`<option ${x==cur(s,a)?'selected':''}>${x}</option>`).join('')}</select></td></tr>`))}`};
+V.dr=()=>{const ks=K.filter(k=>k.d==S.user.id);if(!S.f.dk)S.f.dk=ks[0].id;const k=K.find(x=>x.id==S.f.dk),M2=mt[k.id].length;if(S.f.dm==null||S.f.dm>=M2)S.f.dm=M2-1;
+return `<div class="row">${sel('dk',ks.map(x=>[x.id,x.n]))}<select class="in" data-f="dm">${mt[k.id].map((d,i)=>`<option value="${i}" ${i==S.f.dm?'selected':''}>Pertemuan ${i+1} · ${fd(d)}</option>`).join('')||'<option>Belum ada pertemuan</option>'}</select></div><div id="drw">${T.dr()}</div>`};
+T.dr=()=>{const k=K.find(x=>x.id==S.f.dk),P=ps(k),m=+S.f.dm,all=pc(P.flatMap(p=>st(k,p.id)));if(!mt[k.id].length)return `<div class="card"><b>Belum ada pertemuan</b><p class="mu">Buka dan tutup sesi pada menu Kelas dan Sesi untuk mulai merekap.</p></div>`;
+const ch=mt[k.id].map((d,i)=>{const a=P.map(p=>st(k,p.id)[i]).filter(Boolean);return a.length?Math.round(a.filter(x=>x=='Hadir').length/a.length*100):0});
+return `<div class="g">${stat('Kehadiran kelas',all.t,bdg(all.v))}<div class="card"><p class="mu">Hadir per pertemuan (%)</p><div class="cols">${ch.map((v,i)=>`<div class="col"><b>${v}</b><i style="height:${v*.8}%"></i><span>P${i+1}</span></div>`).join('')}</div></div></div>
+<h3>Status pertemuan ${m+1} dan rekap per mahasiswa</h3>${tbl(['Mahasiswa','NIM','Status pertemuan ini','Kehadiran total','Status'],P.map(p=>{const r=pc(st(k,p.id));return `<tr><td>${E(p.n)}</td><td>${p.id}</td><td><select class="in" data-a="setst" data-id="${p.id}" aria-label="Status ${E(p.n)}">${['Hadir','Izin','Sakit','Alpha'].map(x=>`<option ${x==st(k,p.id)[m]?'selected':''}>${x}</option>`).join('')}</select></td><td><b>${r.t}</b>${r.H!=null?` <span class="mu">(${r.H}/${r.P})</span>`:''}</td><td>${bdg(r.v)}</td></tr>`}))}${polT()}`};
+/* ===== Admin ===== */
+V.ah=()=>{const rows=K.map(k=>({k,...pc(ps(k).flatMap(p=>st(k,p.id)))})),tot=pc(K.flatMap(k=>ps(k).flatMap(p=>st(k,p.id))));
+return `<div class="g">${stat('Mahasiswa',A.filter(a=>a.r=='mhs').length)}${stat('Dosen',A.filter(a=>a.r=='dsn').length)}${stat('Kelas',K.length)}${stat('Rata-rata kehadiran',tot.t,bdg(tot.v))}</div><h3>Kehadiran per kelas</h3><div class="card" style="display:grid;gap:12px">${rows.map(r=>`<div class="hb"><span>${E(r.k.n)}</span>${bar(r.v)}<b>${r.t}</b></div>`).join('')}</div>${polT()}`};
+V.aa=()=>`<div class="row">${srch('aq','ta','Cari nama atau NIM/NID/email')}${sel('ar',Object.entries(ROLE),'Semua peran','ta')}<button class="btn" data-a="accm">Tambah akun</button></div><div id="ta">${T.ta()}</div>`;
+T.ta=()=>{const q=(S.f.aq||'').toLowerCase(),rows=A.filter(a=>(!S.f.ar||a.r==S.f.ar)&&(a.n+a.id).toLowerCase().includes(q));
+return tbl(['Peran','Identitas','Nama','Prodi / Sem','Status',''],rows.map(a=>`<tr><td>${ROLE[a.r]}</td><td>${E(a.id)}</td><td>${E(a.n)}</td><td>${a.r=='mhs'?PR[a.p]+' / '+a.s:'-'}</td><td><span class="bg ${a.on?'ok':a.w?'wa':'bd'}">${a.on?'Aktif':a.w?'Menunggu aktivasi':'Nonaktif'}</span></td><td class="r"><button class="btn btn-s sm" data-a="acc" data-i="${A.indexOf(a)}">${a.on?'Nonaktifkan':'Aktifkan'}</button></td></tr>`))+`<p class="mu">${rows.length} akun</p>`};
+V.ak=()=>`<div class="row">${srch('kq','tk','Cari kode atau nama mata kuliah')}<button class="btn" data-a="klsm">Tambah kelas</button></div><div id="tk">${T.tk()}</div>`;
+T.tk=()=>tbl(['Kode','Mata kuliah','Prodi','Sem','Dosen','Mahasiswa','Pertemuan','Jadwal',''],K.filter(k=>(k.n+k.kode).toLowerCase().includes((S.f.kq||'').toLowerCase())).map(k=>{const j=jadwal[k.id]||[];return `<tr><td>${k.kode}</td><td>${E(k.n)}</td><td>${PR[k.p]}</td><td>${k.s}</td><td>${E(A.find(a=>a.id==k.d).n)}</td><td>${ps(k).length}</td><td>${mt[k.id].length}</td><td>${j.length?j.map(x=>`${E(x.hari)} ${x.mulai}–${x.selesai}`).join('<br>'):'-'}</td><td><button class="btn btn-s sm" data-a="jadwal" data-id="${k.id}">Tambah jam</button></td></tr>`}));
+V.ar=()=>`<div class="row">${sel('rp',PR.map((p,i)=>[i,p]),'Semua prodi','tr')}${sel('rs',[[3,'Semester 3'],[5,'Semester 5']],'Semua semester','tr')}${srch('rq','tr','Cari mata kuliah')}<select class="in" data-f="pol" aria-label="Kebijakan hitung"><option value="ketat" ${S.pol=='ketat'?'selected':''}>Kebijakan Ketat</option><option value="alt" ${S.pol=='alt'?'selected':''}>Izin/Sakit dikecualikan</option></select></div><div id="tr">${T.tr()}</div>`;
+T.tr=()=>{const ks=fk(),risk=ks.flatMap(k=>ps(k).map(p=>({k,p,...pc(st(k,p.id))}))).filter(x=>x.v!=null&&x.v<75).sort((a,b)=>a.v-b.v);
+return tbl(['Kode','Mata kuliah','Prodi','Sem','Mhs','Pertemuan','Kehadiran kelas','Status'],ks.map(k=>{const r=pc(ps(k).flatMap(p=>st(k,p.id)));return `<tr><td>${k.kode}</td><td>${E(k.n)}</td><td>${PR[k.p]}</td><td>${k.s}</td><td>${ps(k).length}</td><td>${mt[k.id].length}</td><td><b>${r.t}</b></td><td>${bdg(r.v)}</td></tr>`}))
++`<h3>Mahasiswa di bawah ambang 75% (${risk.length})</h3>`+tbl(['Mahasiswa','Kelas','Hadir','Kehadiran','Status'],risk.map(x=>`<tr><td>${E(x.p.n)}<br><small class="mu">${x.p.id}</small></td><td>${E(x.k.n)}</td><td>${x.H}/${x.P}</td><td><b>${x.t}</b></td><td>${bdg(x.v)}</td></tr>`))};
+/* ===== Kerangka halaman ===== */
+const LG=()=>`<div class="lg"><div class="lgl"><div class="logo">QR</div><h1>PresensiQR Akademik</h1><p>Absensi perkuliahan berbasis QR Code dengan rekap kehadiran yang jelas bagi mahasiswa, dosen, dan admin.</p><ul><li>Sesi QR dibuka dan ditutup dosen</li><li>Persentase kehadiran per mata kuliah</li><li>Hak akses terpisah untuk setiap peran</li></ul></div>
+<div class="lgr"><form class="card lf" data-form="login" novalidate><h2>Masuk</h2><div class="seg" role="tablist">${Object.keys(ROLE).map(r=>`<button type="button" role="tab" aria-selected="${r==S.role}" class="${r==S.role?'on':''}" data-a="role" data-v="${r}">${ROLE[r]}</button>`).join('')}</div>
+<label>${LBL[S.role]}<input class="in" id="li" autocomplete="username" inputmode="${S.role=='adm'?'email':'numeric'}"></label><label>Kata sandi<input class="in" id="lp" type="password" autocomplete="current-password"></label><p class="err" id="le" role="alert"></p><button class="btn">Masuk</button>
+<p class="mu">Akun demo ${ROLE[S.role]}: <b>${DEMO[S.role]}</b> / <b>${PW[S.role]}</b> <button type="button" class="lnk" data-a="demo">Isi otomatis</button></p></form></div></div>`;
+const APP=()=>{const u=S.user,nv=NAV[u.r],tt=nv.find(x=>x[0]==S.view)[1];return `<div class="app"><aside id="sd"><div class="brand"><span class="logo">QR</span>PresensiQR</div>${nv.map(([i,l])=>`<button class="nv ${S.view==i?'on':''}" data-a="nav" data-v="${i}">${l}</button>`).join('')}<div class="sp"></div><div class="me"><b>${E(u.n)}</b><small>${ROLE[u.r]}</small></div><button class="nv" data-a="out">Keluar</button></aside>
+<main><div class="tb"><button class="btn btn-s sm" data-a="menu" aria-label="Buka menu">Menu</button><b>${tt}</b></div><header><h1>${tt}</h1><p class="mu">${ROLE[u.r]} · ${E(u.n)}</p></header><div id="vw">${V[S.view]()}</div></main></div>`};
+function qr(){const e=$('#qr');if(!e)return;const s=ss[S.sel];e.innerHTML='';if(window.QRCode&&s)new QRCode(e,{text:s.tok,width:168,height:168,correctLevel:QRCode.CorrectLevel.H});else e.textContent=s?'QR tidak dapat dibuat. Periksa koneksi lalu muat ulang.':''}
+let camStream=null,scanFrame=0;
+function stopcam(){if(scanFrame)cancelAnimationFrame(scanFrame);scanFrame=0;if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;const v=$('#cam');if(v)v.srcObject=null}
+function scanloop(){const v=$('#cam'),c=$('#camcanvas');if(!v||!c||!camStream)return;const x=c.getContext('2d',{willReadFrequently:true});if(v.readyState>=2){c.width=v.videoWidth;c.height=v.videoHeight;x.drawImage(v,0,0,c.width,c.height);const code=window.jsQR&&jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'dontInvert'});if(code){$('#tkn').value=code.data;stopcam();act.doscan();return}}scanFrame=requestAnimationFrame(scanloop)}
+function render(){$('#root').innerHTML=S.user?APP():LG();qr()}
+/* ===== Aksi ===== */
+const act={role(t){S.role=t.dataset.v;render()},demo(){$('#li').value=DEMO[S.role];$('#lp').value=PW[S.role]},
+ nav(t){S.view=t.dataset.v;S.f={};render()},menu(){$('#sd').classList.toggle('open')},out(){S.user=null;render()},cls:CM,
+ sel(t){S.sel=+t.dataset.id;render()},jadwal(t){const k=K.find(x=>x.id==t.dataset.id);M(`<h3 style="margin-top:0">Tambah jam kuliah</h3><p class="mu">${E(k.n)}</p><form class="fm" data-form="jadwal"><input type="hidden" id="ji" value="${k.id}"><label>Hari<select class="in" id="jh">${['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'].map(x=>`<option>${x}</option>`).join('')}</select></label><label>Jam mulai<input class="in" id="jm" type="time" required></label><label>Jam selesai<input class="in" id="js" type="time" required></label><p class="err" id="je" role="alert"></p><div class="row"><button class="btn">Simpan jam</button><button type="button" class="btn btn-s" data-a="cls">Batal</button></div></form>`)},newtok(){ss[S.sel].tok=mk();render();toast('Token baru dibuat.')},
+ tog(t){const k=K.find(x=>x.id==t.dataset.id),s=ss[k.id];S.sel=k.id;if(s){mt[k.id].push(new Date());ps(k).forEach(a=>(at[k.id][a.id]=at[k.id][a.id]||[]).push(cur(s,a)));delete ss[k.id];toast('Sesi ditutup. Yang belum scan dicatat Alpha otomatis.')}else{ss[k.id]={tok:mk(),scan:{},man:{}};toast('Sesi dibuka. QR siap dipindai.')}render()},
+ simscan(){const k=K.find(x=>x.id==S.sel),s=ss[k.id],a=ps(k).find(p=>!s.scan[p.id]);if(!a)return toast('Semua mahasiswa sudah scan.');s.scan[a.id]=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});delete s.man[a.id];render()},
+ man(t){ss[S.sel].man[t.dataset.id]=t.value;$('#sp').innerHTML=T.sp();qr();toast('Status diubah manual.')},
+ setst(t){const k=K.find(x=>x.id==S.f.dk);at[k.id][t.dataset.id][+S.f.dm]=t.value;$('#drw').innerHTML=T.dr();toast('Status diperbarui dan dicatat di log.')},
+ scanm(){const u=S.user,o=K.filter(k=>ss[k.id]&&ps(k).includes(u));M(`<div class="row"><h3 style="margin:0">Scan QR absensi</h3><button class="btn btn-s sm" data-a="cls">Tutup</button></div><div class="vf"><video id="cam" playsinline muted></video><span></span></div><canvas id="camcanvas" hidden></canvas><button class="btn" style="width:100%" data-a="startcam">Aktifkan kamera</button><p class="mu">Arahkan kamera ke QR sesi dosen. Jika kamera tidak tersedia, masukkan token sesi yang ditampilkan dosen.</p><input class="in" id="tkn" placeholder="SESI-1234" style="margin:10px 0"><p class="err" id="se" role="alert"></p><button class="btn btn-s" style="width:100%" data-a="doscan">Gunakan token</button><h3>Sesi aktif (demo)</h3>${o.map(k=>`<button class="btn btn-s sm" data-a="fill" data-tok="${ss[k.id].tok}" style="margin:0 6px 6px 0">${k.kode}: ${ss[k.id].tok}</button>`).join('')||'<p class="mu">Belum ada sesi aktif. Keluar, masuk sebagai dosen, lalu buka sesi dulu.</p>'}`)},
+ startcam(){const e=$('#se');if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){e.textContent='Kamera memerlukan browser yang mendukung akses kamera melalui HTTPS atau localhost.';return}if(!window.jsQR){e.textContent='Pemindai QR gagal dimuat. Periksa koneksi internet, atau gunakan token sesi.';return}stopcam();navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false}).then(stream=>{camStream=stream;const v=$('#cam');if(!v){stopcam();return}v.srcObject=stream;return v.play()}).then(()=>{if(camStream)scanloop()}).catch(err=>{stopcam();if($('#se'))$('#se').textContent=err.name=='NotAllowedError'?'Izin kamera ditolak. Izinkan kamera di browser lalu coba lagi.':'Kamera tidak dapat dibuka. Pastikan HTTPS/localhost dan kamera tidak sedang dipakai aplikasi lain.'})},
+ fill(t){$('#tkn').value=t.dataset.tok},
+ doscan(){const tok=$('#tkn').value.trim().toUpperCase(),u=S.user,k=K.find(x=>ss[x.id]&&ss[x.id].tok==tok&&ps(x).includes(u)),e=$('#se');if(!k)return e.textContent='Token tidak valid, sesi sudah ditutup, atau Anda bukan peserta kelas ini.';const s=ss[k.id];if(s.scan[u.id])return e.textContent='Anda sudah tercatat hadir pada sesi ini.';s.scan[u.id]=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});delete s.man[u.id];CM();toast('Hadir tercatat: '+k.n)},
+ acc(t){const a=A[+t.dataset.i];if(a==S.user)return toast('Akun yang sedang dipakai tidak dapat dinonaktifkan.');a.on=!a.on;a.w=0;$('#ta').innerHTML=T.ta();toast('Status akun diperbarui.')},
+ accm(){M(`<h3 style="margin-top:0">Tambah akun</h3><form class="fm" data-form="acc" novalidate><label>Peran<select class="in" id="fr"><option value="mhs">Mahasiswa</option><option value="dsn">Dosen</option><option value="adm">Admin</option></select></label><label>NIM / NID / Email<input class="in" id="fi"></label><label>Nama lengkap<input class="in" id="fn"></label><label>Prodi (mahasiswa)<select class="in" id="fp">${PR.map((p,i)=>`<option value="${i}">${p}</option>`).join('')}</select></label><label>Semester<select class="in" id="fs"><option>3</option><option>5</option></select></label><p class="err" id="fe" role="alert"></p><div class="row"><button class="btn">Simpan</button><button type="button" class="btn btn-s" data-a="cls">Batal</button></div></form>`)},
+ klsm(){M(`<h3 style="margin-top:0">Tambah kelas</h3><form class="fm" data-form="kls" novalidate><label>Kode<input class="in" id="kk"></label><label>Nama mata kuliah<input class="in" id="kn"></label><label>Prodi<select class="in" id="kp">${PR.map((p,i)=>`<option value="${i}">${p}</option>`).join('')}</select></label><label>Semester<select class="in" id="ks"><option>3</option><option>5</option></select></label><label>Dosen pengampu<select class="in" id="kd">${A.filter(a=>a.r=='dsn').map(a=>`<option value="${a.id}">${E(a.n)}</option>`).join('')}</select></label><h3 style="margin:8px 0 0">Jadwal kuliah (opsional)</h3><label>Hari<select class="in" id="jh">${['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'].map(x=>`<option>${x}</option>`).join('')}</select></label><label>Jam mulai<input class="in" id="jm" type="time"></label><label>Jam selesai<input class="in" id="js" type="time"></label><p class="err" id="fe" role="alert"></p><div class="row"><button class="btn">Simpan</button><button type="button" class="btn btn-s" data-a="cls">Batal</button></div></form>`) }};
+const SUB={login(){const r=S.role,id=$('#li').value.trim()[r=='adm'?'toLowerCase':'toString'](),pw=$('#lp').value,e=$('#le');
+ if(!id)return e.textContent=LBL[r]+' wajib diisi.';if(!REG[r].test(id))return e.textContent=MSG[r];if(!pw)return e.textContent='Kata sandi wajib diisi.';
+ if(S.fail>=5)return e.textContent='Terlalu banyak percobaan. Coba lagi dalam 15 menit.';
+ const a=A.find(x=>x.r==r&&x.id==id);if(!a||PW[r]!=pw){S.fail++;return e.textContent=LBL[r]+' atau kata sandi salah. Pastikan Anda memilih tab peran yang benar.'}
+ if(!a.on)return e.textContent=a.w?'Akun belum diaktifkan. Gunakan tautan aktivasi dari admin.':'Akun Anda tidak aktif. Hubungi admin kampus.';
+ S.fail=0;S.user=a;S.view=NAV[r][0][0];S.f={};S.sel=null;render();toast('Selamat datang, '+a.n)},
+ acc(){const r=$('#fr').value,id=$('#fi').value.trim(),n=$('#fn').value.trim(),e=$('#fe');if(!REG[r].test(id))return e.textContent=MSG[r];if(!n)return e.textContent='Nama wajib diisi.';if(A.some(a=>a.r==r&&a.id==id))return e.textContent='Identitas sudah terdaftar.';
+ A.push({r,id,n,p:+$('#fp').value,s:+$('#fs').value,on:0,w:1});CM();$('#ta').innerHTML=T.ta();toast('Akun dibuat. Tautan aktivasi dikirim ke pengguna.')},
+ jadwal(){const id=+$('#ji').value,mulai=$('#jm').value,selesai=$('#js').value,e=$('#je');if(!mulai||!selesai)return e.textContent='Jam mulai dan jam selesai wajib diisi.';if(selesai<=mulai)return e.textContent='Jam selesai harus setelah jam mulai.';(jadwal[id]||(jadwal[id]=[])).push({hari:$('#jh').value,mulai,selesai});CM();render();toast('Jam kuliah berhasil ditambahkan.')},
+ kls(){const kode=$('#kk').value.trim().toUpperCase(),n=$('#kn').value.trim(),mulai=$('#jm').value,selesai=$('#js').value,e=$('#fe');if(!kode||!n)return e.textContent='Kode dan nama mata kuliah wajib diisi.';if(Boolean(mulai)!=Boolean(selesai))return e.textContent='Isi kedua jam atau kosongkan jadwal.';if(mulai&&selesai<=mulai)return e.textContent='Jam selesai harus setelah jam mulai.';
+ const k={id:K.length+1,kode,n,p:+$('#kp').value,s:+$('#ks').value,d:$('#kd').value};K.push(k);gen(k,0);if(mulai)jadwal[k.id]=[{hari:$('#jh').value,mulai,selesai}];CM();$('#tk').innerHTML=T.tk();toast('Kelas ditambahkan. Belum ada pertemuan, jadi persentase belum dihitung.')}};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(e.target.id=='md')CM();if(t&&t.tagName!='SELECT')act[t.dataset.a](t)});
+document.addEventListener('input',e=>{const t=e.target;if(t.tagName=='SELECT'&&t.dataset.a)return act[t.dataset.a](t);const k=t.dataset.f;if(!k)return;
+ if(k=='pol')S.pol=t.value;else S.f[k]=t.value;if(k=='dk')S.f.dm=null;t.dataset.t?$('#'+t.dataset.t).innerHTML=T[t.dataset.t]():render()});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.form;if(f)SUB[f]()});
+addEventListener('keydown',e=>{if(e.key=='Escape')CM()});
+render();
+</script></body></html>
